@@ -1,24 +1,46 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import "./App.css";
+import DashboardPage from "./pages/DashboardPage";
+import LoginPage from "./pages/LoginPage";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import InventoryPage from "./pages/InventoryPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import Layout from "./components/Layout";
+import ReportsPage from "./pages/ReportsPage";
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <BrowserRouter>
+      <Routes>
+        {/* Ruta del login */}
+        <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
+
+        {/* Rutas protegidas */}
+        <Route
+          element={
+            <Layout isAuthenticated={isAuthenticated} onLogout={handleLogout} />
+          }
         >
-          Learn React
-        </a>
-      </header>
-    </div>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />{" "}
+          {/* Redirección al dashboard */}
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/inventory/:productId" element={<ProductDetailPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
